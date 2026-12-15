@@ -10,7 +10,7 @@ from sklearn.metrics import accuracy_score
 st.set_page_config(page_title="Mobile Price Range Predictor", page_icon="📱", layout="wide")
 
 st.title("📱 Mobile Price Range Predictor (SVM - 98.25% Accuracy)")
-st.markdown("Enter mobile specifications below to predict its market price category using our tuned **Linear SVM** model.")
+st.markdown("Enter mobile specifications below to predict its **Price Category** and **Estimated Market Price Range** using our tuned **Linear SVM** model.")
 
 # Load Dataset & Train Exact Model from Notebook (Cached for instant speed)
 @st.cache_resource
@@ -39,7 +39,7 @@ try:
     scaler, model, test_acc = load_and_train_model()
     st.sidebar.success(f"✅ Model Ready! Test Accuracy: **{test_acc*100:.2f}%**")
 except FileNotFoundError:
-    st.error("⚠️ `train.csv` file nahi mili! Please `train.csv` ko `app.py` wale folder mein rakhein.")
+    st.error("⚠️ `train.csv` file nahi mili! Please `train.csv` ko GitHub repository mein upload karein.")
     st.stop()
 
 # User Input Form (All 20 Features in exact column order)
@@ -94,19 +94,19 @@ if st.button("🚀 Predict Price Range", use_container_width=True):
     probabilities = model.predict_proba(input_scaled)[0]
 
     labels = {
-        0: ("Low Cost (Class 0)", "🟢 Budget-friendly entry-level phone"),
-        1: ("Medium Cost (Class 1)", "🔵 Mid-range everyday smartphone"),
-        2: ("High Cost (Class 2)", "🟠 Upper mid-range / flagship-killer phone"),
-        3: ("Very High Cost (Class 3)", "🔴 Premium flagship device")
+        0: ("Low Price (Class 0)", "Rs. 15,000 – Rs. 35,000", "🟢 Budget-friendly entry-level smartphone"),
+        1: ("Medium Price (Class 1)", "Rs. 35,000 – Rs. 75,000", "🔵 Mid-range everyday smartphone"),
+        2: ("High Price (Class 2)", "Rs. 75,000 – Rs. 150,000", "🟠 Upper mid-range / flagship-killer device"),
+        3: ("Very High Price (Class 3)", "Rs. 150,000 – Rs. 300,000+", "🔴 Premium flagship smartphone")
     }
 
-    title, desc = labels[prediction]
-    st.success(f"### Predicted Category: {title}")
+    title, price_bracket, desc = labels[prediction]
+    st.success(f"### Predicted Category: {title} | Estimated Price: **{price_bracket}**")
     st.info(desc)
 
     # Show confidence bar chart
     prob_df = pd.DataFrame({
-        "Price Category": ["0 - Low", "1 - Medium", "2 - High", "3 - Very High"],
+        "Price Category": ["0 - Low Price", "1 - Medium Price", "2 - High Price", "3 - Very High Price"],
         "Confidence (%)": np.round(probabilities * 100, 2)
     })
     st.bar_chart(prob_df.set_index("Price Category"))
